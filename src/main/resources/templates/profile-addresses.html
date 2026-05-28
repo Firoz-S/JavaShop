@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Addresses - JavaShop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="main-header">
+    <div class="logo-wrap"><a class="logo" th:href="@{/}">JavaShop</a><span class="subtext">India</span></div>
+    <form class="search-form" th:action="@{/}" method="get"><input type="text" name="q" placeholder="Search products"><button type="submit">Search</button></form>
+    <nav class="header-nav">
+        <a th:href="@{/}"><i class="fa-solid fa-house"></i> Home</a>
+        <a th:href="@{/cart}"><i class="fa-solid fa-cart-shopping"></i> Cart</a>
+        <form th:action="@{/logout}" method="post"><button type="submit">Logout</button></form>
+    </nav>
+</header>
+<main class="container profile-page">
+    <div class="profile-layout">
+        <aside class="sidebar">
+            <h3>Account</h3>
+            <a class="sidebar-link" th:href="@{/profile}">Profile Overview</a>
+            <a class="sidebar-link" th:href="@{/profile/orders}">Orders</a>
+            <a class="sidebar-link" th:href="@{/profile/wishlist}">Wishlist</a>
+            <a class="sidebar-link active" th:href="@{/profile/addresses}">Addresses</a>
+            <a class="sidebar-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin Panel</a>
+        </aside>
+        <section class="profile-card" th:if="${user != null}">
+            <h3><i class="fa-solid fa-location-dot"></i> Saved Address</h3>
+            <p th:text="${user.fullName}">Name</p>
+            <p th:text="${user.addressLine}">Address</p>
+            <p th:text="${user.city + ', ' + user.state + ' - ' + user.postalCode}">City/State</p>
+            <p th:text="${'Phone: ' + user.phoneNumber}">Phone</p>
+        </section>
+    </div>
+</main>
+</body>
+</html>

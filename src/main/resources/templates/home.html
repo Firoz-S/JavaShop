@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Shop - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="main-header">
+    <div class="logo-wrap">
+        <a class="logo" th:href="@{/}">JavaShop</a>
+        <span class="subtext">India</span>
+    </div>
+    <form class="search-form" th:action="@{/}" method="get" autocomplete="off">
+        <input id="searchInput" type="text" name="q" placeholder="Search products, brands and categories"
+               th:value="${searchQuery}">
+        <button type="submit">Search</button>
+        <div id="searchSuggestions" class="search-suggestions"></div>
+    </form>
+    <nav class="header-nav">
+        <a sec:authorize="isAnonymous()" th:href="@{/signup}"><i class="fa-solid fa-user-plus"></i> Signup</a>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+        <a th:href="@{/profile}"><i class="fa-regular fa-user"></i> Profile</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}"><i class="fa-solid fa-shield-halved"></i> Admin</a>
+        <a th:href="@{/cart}"><i class="fa-solid fa-cart-shopping"></i> Cart</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Logout</button>
+        </form>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="home-layout">
+        <button class="sidebar-toggle" id="sidebarToggle" type="button">
+            <i class="fa-solid fa-bars"></i> Categories
+        </button>
+        <aside class="sidebar slide-sidebar" id="slideSidebar">
+            <h3><i class="fa-solid fa-bars"></i> Browse</h3>
+            <a class="sidebar-link" th:href="@{/}">All Products</a>
+            <a class="sidebar-link"
+               th:each="category : ${categories}"
+               th:href="@{/products/category/{id}(id=${category.id})}"
+               th:text="${category.name}">Category</a>
+        </aside>
+
+        <div class="home-main-content">
+            <section class="hero">
+                <div>
+                    <h1>Daily deals for everyone</h1>
+                    <p>Shop electronics, fashion, beauty, books, and more with fast delivery and trusted reviews.</p>
+                    <a class="btn-primary" th:href="@{/}">Explore Deals</a>
+                </div>
+            </section>
+
+            <section class="categories categories-modern">
+                <h2>Shop by category</h2>
+                <div class="chip-wrap">
+                    <a class="chip" th:href="@{/}">All</a>
+                    <a class="chip"
+                       th:classappend="${selectedCategoryId != null and selectedCategoryId == category.id} ? 'active'"
+                       th:each="category : ${categories}"
+                       th:text="${category.name}"
+                       th:href="@{/products/category/{id}(id=${category.id})}">
+                        Category
+                    </a>
+                </div>
+            </section>
+
+            <section class="products">
+                <article class="product-card" th:each="product : ${products}">
+                    <a th:href="@{/products/{id}(id=${product.id})}">
+                        <img th:src="${product.imageUrl}" th:alt="${product.name}">
+                    </a>
+                    <p class="product-brand" th:text="${product.brand}">Brand</p>
+                    <a class="product-title" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}">Product Name</a>
+                    <p th:text="${product.description}">Product description</p>
+                    <p class="rating-line" th:text="${#numbers.formatDecimal(product.averageRating,1,1) + ' stars (' + product.reviewCount + ' ratings)'}">
+                        4.5 stars (120 ratings)
+                    </p>
+                    <p class="stock" th:text="${product.stock > 0 ? 'In stock' : 'Out of stock'}">In stock</p>
+                    <div class="product-footer">
+                        <strong th:text="${'₹' + product.price}">₹0.00</strong>
+                        <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                            <button type="submit">Add to cart</button>
+                        </form>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </div>
+</main>
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const suggestionsBox = document.getElementById("searchSuggestions");
+    if (searchInput && suggestionsBox) {
+        searchInput.addEventListener("input", async () => {
+            const q = searchInput.value.trim();
+            if (!q) {
+                suggestionsBox.innerHTML = "";
+                suggestionsBox.style.display = "none";
+                return;
+            }
+            const res = await fetch(`/api/search/suggest?q=${encodeURIComponent(q)}`);
+            const items = await res.json();
+            suggestionsBox.innerHTML = items.map(item =>
+                `<a href="/?q=${encodeURIComponent(item)}">${item}</a>`
+            ).join("");
+            suggestionsBox.style.display = items.length ? "block" : "none";
+        });
+        document.addEventListener("click", (e) => {
+            if (!suggestionsBox.contains(e.target) && e.target !== searchInput) {
+                suggestionsBox.style.display = "none";
+            }
+        });
+    }
+
+    const sidebar = document.getElementById("slideSidebar");
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    if (sidebar && sidebarToggle) {
+        sidebarToggle.addEventListener("click", () => {
+            document.body.classList.toggle("sidebar-open");
+        });
+        document.addEventListener("click", (e) => {
+            if (!sidebar.contains(e.target) && e.target !== sidebarToggle && !sidebarToggle.contains(e.target)) {
+                document.body.classList.remove("sidebar-open");
+            }
+        });
+    }
+</script>
+</body>
+</html>

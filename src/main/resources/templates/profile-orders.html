@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - JavaShop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="main-header">
+    <div class="logo-wrap"><a class="logo" th:href="@{/}">JavaShop</a><span class="subtext">India</span></div>
+    <form class="search-form" th:action="@{/}" method="get"><input type="text" name="q" placeholder="Search products"><button type="submit">Search</button></form>
+    <nav class="header-nav">
+        <a th:href="@{/}"><i class="fa-solid fa-house"></i> Home</a>
+        <a th:href="@{/cart}"><i class="fa-solid fa-cart-shopping"></i> Cart</a>
+        <form th:action="@{/logout}" method="post"><button type="submit">Logout</button></form>
+    </nav>
+</header>
+<main class="container profile-page">
+    <div class="profile-layout">
+        <aside class="sidebar">
+            <h3>Account</h3>
+            <a class="sidebar-link" th:href="@{/profile}">Profile Overview</a>
+            <a class="sidebar-link active" th:href="@{/profile/orders}">Orders</a>
+            <a class="sidebar-link" th:href="@{/profile/wishlist}">Wishlist</a>
+            <a class="sidebar-link" th:href="@{/profile/addresses}">Addresses</a>
+            <a class="sidebar-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin Panel</a>
+        </aside>
+        <section class="profile-card">
+            <h3><i class="fa-solid fa-box"></i> Your Orders</h3>
+            <p th:if="${#lists.isEmpty(orders)}">No completed orders yet. Add items to cart and checkout to see history here.</p>
+            <div class="cart-list" th:if="${not #lists.isEmpty(orders)}">
+                <article class="profile-card" th:each="order : ${orders}">
+                    <h4 th:text="${'Order #' + order.id}">Order Id</h4>
+                    <p th:text="${'Placed: ' + #temporals.format(order.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</p>
+                    <p><strong th:text="${'Total: ₹' + order.total}">Total</strong></p>
+                    <p th:text="${'Payment: ' + order.paymentMethod + ' (' + order.paymentStatus + ')'}">Payment</p>
+                    <p th:if="${order.paymentReference != null}" th:text="${'Reference: ' + order.paymentReference}">Reference</p>
+                    <div class="cart-list">
+                        <article class="cart-item-card" th:each="item : ${order.items}">
+                            <img th:src="${item.imageUrl}" th:alt="${item.name}">
+                            <div class="cart-item-info">
+                                <h3 th:text="${item.name}">Product name</h3>
+                                <p th:text="${'Qty: ' + item.quantity}">Qty</p>
+                            </div>
+                            <div class="cart-pricing">
+                                <p><strong>Price:</strong> <span th:text="${'₹' + item.price}">₹0.00</span></p>
+                                <p><strong>Total:</strong> <span th:text="${'₹' + item.lineTotal}">₹0.00</span></p>
+                            </div>
+                        </article>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

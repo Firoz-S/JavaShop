@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="main-header">
+    <div class="logo-wrap">
+        <a class="logo" th:href="@{/}">JavaShop</a>
+        <span class="subtext">India</span>
+    </div>
+    <form class="search-form" th:action="@{/}" method="get">
+        <input type="text" name="q" placeholder="Search products, brands and categories">
+        <button type="submit">Search</button>
+    </form>
+    <nav class="header-nav">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/profile}">Profile</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}">Login</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit">Logout</button>
+        </form>
+    </nav>
+</header>
+<main class="container">
+    <p th:if="${param.success}" class="success">Order placed successfully.</p>
+    <p th:if="${param.success != null and param.payment != null}" class="success"
+       th:text="${param.payment[0] == 'ONLINE' ? 'Online payment processed via mock gateway.' : 'Cash on delivery selected. Pay at delivery.'}">
+        Payment message
+    </p>
+    <div th:if="${#lists.isEmpty(lines)}">
+        <p>Your cart is empty.</p>
+    </div>
+
+    <section th:if="${not #lists.isEmpty(lines)}" class="cart-list">
+        <article class="cart-item-card" th:each="line : ${lines}">
+            <img th:src="${line.product.imageUrl}" th:alt="${line.product.name}">
+            <div class="cart-item-info">
+                <h3 th:text="${line.product.name}">Name</h3>
+                <p class="product-brand" th:text="${line.product.brand}">Brand</p>
+                <p th:text="${line.product.description}">Description</p>
+                <p class="rating-line" th:text="${#numbers.formatDecimal(line.product.averageRating,1,1) + ' stars (' + line.product.reviewCount + ' ratings)'}">
+                    4.5 stars
+                </p>
+            </div>
+            <div class="cart-pricing">
+                <p><strong>Qty:</strong> <span th:text="${line.quantity}">1</span></p>
+                <p><strong>Price:</strong> <span th:text="${'₹' + line.product.price}">₹0.00</span></p>
+                <p><strong>Total:</strong> <span th:text="${'₹' + line.lineTotal()}">₹0.00</span></p>
+            </div>
+        </article>
+    </section>
+    <h3 th:if="${not #lists.isEmpty(lines)}" th:text="${'Grand Total: ₹' + total}">Grand Total</h3>
+
+    <form class="checkout-form" th:if="${not #lists.isEmpty(lines)}" th:action="@{/cart/checkout}" method="post">
+        <p><strong>Select payment method</strong></p>
+        <label class="remember-row">
+            <input type="radio" name="paymentMethod" value="COD" checked>
+            Cash on Delivery
+        </label>
+        <label class="remember-row">
+            <input type="radio" name="paymentMethod" value="ONLINE">
+            Mock Online Payment
+        </label>
+        <button type="submit">Checkout</button>
+    </form>
+</main>
+</body>
+</html>

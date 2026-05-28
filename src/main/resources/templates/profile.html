@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - JavaShop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="main-header">
+    <div class="logo-wrap">
+        <a class="logo" th:href="@{/}">JavaShop</a>
+        <span class="subtext">India</span>
+    </div>
+    <form class="search-form" th:action="@{/}" method="get">
+        <input type="text" name="q" placeholder="Search products">
+        <button type="submit">Search</button>
+    </form>
+    <nav class="header-nav">
+        <a th:href="@{/}"><i class="fa-solid fa-house"></i> Home</a>
+        <a th:href="@{/cart}"><i class="fa-solid fa-cart-shopping"></i> Cart</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Logout</button>
+        </form>
+    </nav>
+</header>
+
+<main class="container profile-page">
+    <section class="profile-card profile-top-right" th:if="${user != null}">
+        <h2><i class="fa-regular fa-user"></i> <span th:text="${user.fullName}">User Name</span></h2>
+        <p class="success" th:if="${param.updated}">Profile updated successfully.</p>
+        <p><strong><i class="fa-regular fa-envelope"></i> Email:</strong> <span th:text="${user.email}"></span></p>
+        <p><strong><i class="fa-solid fa-phone"></i> Phone:</strong> <span th:text="${user.phoneNumber}"></span></p>
+        <p><strong><i class="fa-solid fa-location-dot"></i> Address:</strong> <span th:text="${user.addressLine}"></span></p>
+        <p><strong><i class="fa-solid fa-city"></i> City:</strong> <span th:text="${user.city}"></span></p>
+        <p><strong><i class="fa-solid fa-map-location-dot"></i> State:</strong> <span th:text="${user.state}"></span></p>
+        <p><strong><i class="fa-solid fa-mail-bulk"></i> Postal Code:</strong> <span th:text="${user.postalCode}"></span></p>
+    </section>
+
+    <div class="profile-layout">
+    <aside class="sidebar">
+        <h3>Account</h3>
+        <a class="sidebar-link active" th:href="@{/profile}">Profile Overview</a>
+        <a class="sidebar-link" th:href="@{/profile/orders}">Orders</a>
+        <a class="sidebar-link" th:href="@{/profile/wishlist}">Wishlist</a>
+        <a class="sidebar-link" th:href="@{/profile/addresses}">Addresses</a>
+        <a class="sidebar-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin Panel</a>
+    </aside>
+
+    <section class="profile-card">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit profile details</h3>
+        <form th:action="@{/profile}" th:object="${profileForm}" method="post" class="stack-form">
+            <input type="text" th:field="*{fullName}" placeholder="Full name" required>
+            <input type="text" th:field="*{phoneNumber}" placeholder="Phone number" required>
+            <input type="text" th:field="*{addressLine}" placeholder="Address line" required>
+            <div class="inline-grid">
+                <input type="text" th:field="*{city}" placeholder="City" required>
+                <input type="text" th:field="*{state}" placeholder="State" required>
+            </div>
+            <input type="text" th:field="*{postalCode}" placeholder="Postal code" required>
+            <button type="submit">Save Changes</button>
+        </form>
+
+        <div class="stats-grid">
+            <div><strong th:text="${ordersCount}">0</strong><span>Orders placed</span></div>
+            <div><strong>7</strong><span>Wishlist items</span></div>
+            <div><strong>3</strong><span>Saved addresses</span></div>
+        </div>
+    </section>
+    </div>
+</main>
+</body>
+</html>

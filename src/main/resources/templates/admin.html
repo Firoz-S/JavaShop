@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - JavaShop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="main-header">
+    <div class="logo-wrap">
+        <a class="logo" th:href="@{/}">JavaShop</a>
+        <span class="subtext">Admin</span>
+    </div>
+    <form class="search-form" th:action="@{/}" method="get">
+        <input type="text" name="q" placeholder="Search products">
+        <button type="submit">Search</button>
+    </form>
+    <nav class="header-nav">
+        <a th:href="@{/}">Store</a>
+        <a th:href="@{/profile}">Profile</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="admin-grid">
+        <div class="admin-card">
+            <h2 th:text="${editProductId != null ? 'Edit Product' : 'Add Product'}">Add Product</h2>
+            <form th:action="${editProductId != null} ? @{/admin/products/{id}/edit(id=${editProductId})} : @{/admin/products}"
+                  th:object="${productForm}" method="post" class="stack-form">
+                <input type="text" th:field="*{name}" placeholder="Product name" required>
+                <input type="text" th:field="*{brand}" placeholder="Brand" required>
+                <input type="text" th:field="*{description}" placeholder="Short description" required>
+                <textarea th:field="*{details}" placeholder="Detailed specs" required></textarea>
+                <input type="number" step="0.01" th:field="*{price}" placeholder="Price" required>
+                <input type="number" th:field="*{stock}" placeholder="Stock" required>
+                <input type="text" th:field="*{imageUrl}" placeholder="Main image URL" required>
+                <select th:field="*{categoryId}">
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                </select>
+                <button type="submit" th:text="${editProductId != null ? 'Update Product' : 'Add Product'}">Save</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h2>Users</h2>
+            <table class="cart-table">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.fullName}">Name</td>
+                    <td th:text="${u.email}">Email</td>
+                    <td th:text="${u.phoneNumber}">Phone</td>
+                    <td th:text="${u.role}">USER</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="admin-card">
+        <h2>Products</h2>
+        <table class="cart-table">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${products}">
+                <td th:text="${p.name}">Name</td>
+                <td th:text="${p.categoryName}">Category</td>
+                <td th:text="${'₹' + p.price}">₹0.00</td>
+                <td th:text="${p.stock}">0</td>
+                <td>
+                    <a class="link-btn" th:href="@{/admin/products/{id}(id=${p.id})}">Edit</a>
+                    <form class="inline-form" th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post">
+                        <button type="submit" class="danger-btn">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

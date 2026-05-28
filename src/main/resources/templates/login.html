@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<section class="auth-modern">
+    <div class="auth-left">
+        <h1>Welcome Back</h1>
+        <p>Login to continue shopping, manage your profile, and access your cart.</p>
+    </div>
+    <div class="auth-right">
+        <main class="auth-box auth-login-box">
+            <h2>Login</h2>
+            <form th:action="@{/login}" method="post">
+                <label>Email</label>
+                <input type="email" name="username" required>
+
+                <label>Password</label>
+                <input type="password" name="password" required>
+
+                <label class="remember-row">
+                    <input type="checkbox" name="remember-me">
+                    Keep me logged in
+                </label>
+                <button type="submit">Login</button>
+            </form>
+            <p class="error" th:if="${param.error}">Invalid email or password.</p>
+            <p th:if="${param.logout}">You are logged out.</p>
+            <a th:href="@{/signup}">Create account</a><br>
+            <a th:href="@{/}">Back to home</a>
+        </main>
+    </div>
+</section>
+</body>
+</html>

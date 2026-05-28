@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name} + ' - JavaShop'">Product Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="main-header">
+    <div class="logo-wrap">
+        <a class="logo" th:href="@{/}">JavaShop</a>
+        <span class="subtext">India</span>
+    </div>
+    <form class="search-form" th:action="@{/}" method="get">
+        <input type="text" name="q" placeholder="Search products, brands and categories">
+        <button type="submit">Search</button>
+    </form>
+    <nav class="header-nav">
+        <a th:href="@{/signup}">Signup</a>
+        <a th:href="@{/login}">Login</a>
+        <a th:href="@{/profile}">Profile</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+        <a th:href="@{/cart}">Cart</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="details-grid">
+        <div class="image-panel">
+            <img class="main-product-image" th:src="${product.imageUrl}" th:alt="${product.name}">
+            <div class="thumbs">
+                <img th:each="image : ${product.images}" th:src="${image.imageUrl}" th:alt="${product.name}">
+            </div>
+        </div>
+        <div class="info-panel">
+            <p class="product-brand" th:text="${product.brand}">Brand</p>
+            <h1 th:text="${product.name}">Name</h1>
+            <p th:text="${product.description}">Description</p>
+            <p class="price" th:text="${'₹' + product.price}">₹0.00</p>
+            <p class="rating-line" th:text="${#numbers.formatDecimal(product.averageRating,1,1) + ' stars from ' + product.reviewCount + ' ratings'}">
+                4.4 stars from 88 ratings
+            </p>
+            <p class="stock" th:text="${product.stock > 0 ? 'In stock. Ready to ship.' : 'Out of stock'}">In stock</p>
+            <p th:text="${product.details}">Detailed specs</p>
+            <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                <button type="submit">Add to cart</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="reviews-block">
+        <h2 th:text="'Customer reviews (' + product.reviewCount + ')'">Customer reviews</h2>
+        <p th:if="${#lists.isEmpty(product.reviews)}">No reviews yet.</p>
+        <article class="review-card" th:each="review : ${product.reviews}">
+            <div class="review-head">
+                <strong th:text="${review.reviewerName}">Name</strong>
+                <span th:text="${review.rating + '/5 (' + (review.rating >= 4 ? 'Recommended' : 'Average') + ')'}">5/5</span>
+            </div>
+            <p th:text="${review.comment}">Review text</p>
+        </article>
+    </section>
+
+    <section class="similar-section">
+        <h2>Similar products</h2>
+        <div class="products">
+            <article class="product-card" th:each="item : ${similarProducts}">
+                <a th:href="@{/products/{id}(id=${item.id})}">
+                    <img th:src="${item.imageUrl}" th:alt="${item.name}">
+                </a>
+                <p class="product-brand" th:text="${item.brand}">Brand</p>
+                <a class="product-title" th:href="@{/products/{id}(id=${item.id})}" th:text="${item.name}">Product Name</a>
+                <strong th:text="${'₹' + item.price}">₹0.00</strong>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>
